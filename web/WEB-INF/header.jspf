@@ -1,0 +1,55 @@
+<%@page import="kantinku.model.Pengguna"%>
+<%!
+    private String aman(Object isi) {
+        if (isi == null) {
+            return "";
+        }
+        return isi.toString().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
+    private String kelasAktif(String halaman, String tujuan) {
+        return tujuan.equals(halaman) ? " class=\"aktif\" aria-current=\"page\"" : "";
+    }
+%>
+<%
+    Pengguna pengguna = (Pengguna) session.getAttribute("pengguna");
+    if (pengguna == null) {
+        response.sendRedirect("login.jsp");
+        return;
+    }
+    if (khususAdmin && !pengguna.isAdmin()) {
+        response.sendRedirect("kasir.jsp");
+        return;
+    }
+    String pesan = (String) session.getAttribute("pesan");
+    String error = (String) session.getAttribute("error");
+    session.removeAttribute("pesan");
+    session.removeAttribute("error");
+    String peran = pengguna.isAdmin() ? "Admin" : "Kasir";
+%>
+<header class="bar">
+    <div class="bar-isi">
+        <a class="merek" href="<%= pengguna.isAdmin() ? "menu.jsp" : "kasir.jsp" %>"><img src="tanda.svg" alt="">KantinKu</a>
+        <nav class="tautan" aria-label="Navigasi utama">
+            <% if (pengguna.isAdmin()) { %><a href="menu.jsp"<%= kelasAktif(halaman, "menu") %>>Menu</a><% } %>
+            <a href="kasir.jsp"<%= kelasAktif(halaman, "kasir") %>>Kasir</a>
+            <a href="riwayat.jsp"<%= kelasAktif(halaman, "riwayat") %>>Riwayat</a>
+            <% if (pengguna.isAdmin()) { %><a href="laporan.jsp"<%= kelasAktif(halaman, "laporan") %>>Laporan</a><% } %>
+        </nav>
+        <div class="akun"><b><%= aman(pengguna.getNama()) %></b><span><%= peran %></span><a class="tombol-teks" href="LoginServlet">Keluar</a></div>
+        <details class="nav-hp">
+            <summary aria-label="Buka navigasi"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+            <div class="lembar">
+                <% if (pengguna.isAdmin()) { %><a href="menu.jsp"<%= kelasAktif(halaman, "menu") %>>Menu</a><% } %>
+                <a href="kasir.jsp"<%= kelasAktif(halaman, "kasir") %>>Kasir</a>
+                <a href="riwayat.jsp"<%= kelasAktif(halaman, "riwayat") %>>Riwayat</a>
+                <% if (pengguna.isAdmin()) { %><a href="laporan.jsp"<%= kelasAktif(halaman, "laporan") %>>Laporan</a><% } %>
+                <span class="redup kecil"><%= aman(pengguna.getNama()) %> &middot; <%= peran %></span>
+                <a href="LoginServlet">Keluar</a>
+            </div>
+        </details>
+    </div>
+</header>
+<main class="app">
+    <% if (pesan != null) { %><p class="pesan" role="status"><%= aman(pesan) %></p><% } %>
+    <% if (error != null) { %><p class="error" role="alert"><%= aman(error) %></p><% } %>

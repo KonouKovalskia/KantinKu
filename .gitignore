@@ -1,0 +1,6 @@
+build/
+dist/
+nbproject/private/
+.taste-skill/
+.scannerwork/
+.DS_Store
