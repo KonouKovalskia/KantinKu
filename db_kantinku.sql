@@ -29,18 +29,17 @@ CREATE TABLE transaksi (
     waktu DATETIME NOT NULL,
     total INT NOT NULL,
     bayar INT NOT NULL,
-    kembalian INT NOT NULL,
     user_id INT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 CREATE TABLE transaksi_item (
-    id INT AUTO_INCREMENT PRIMARY KEY,
     transaksi_id INT NOT NULL,
     menu_id VARCHAR(10) NOT NULL,
     nama_menu VARCHAR(50) NOT NULL,
     harga INT NOT NULL,
     jumlah INT NOT NULL,
+    PRIMARY KEY (transaksi_id, menu_id),
     FOREIGN KEY (transaksi_id) REFERENCES transaksi(id) ON DELETE CASCADE,
     FOREIGN KEY (menu_id) REFERENCES menu(id)
 );
@@ -59,16 +58,16 @@ INSERT INTO menu (id, nama, kategori, ukuran, harga_dasar, stok) VALUES
 ('M007', 'Es Jeruk', 'Minuman', 'Biasa', 6000, 25),
 ('M008', 'Kopi Susu', 'Minuman', 'Biasa', 8000, 15);
 
-INSERT INTO transaksi (id, waktu, total, bayar, kembalian, user_id) VALUES
-(1, CURDATE() - INTERVAL 1 DAY + INTERVAL '12:10' HOUR_MINUTE, 21000, 25000, 4000, 2),
-(2, CURDATE() + INTERVAL '09:30' HOUR_MINUTE, 42000, 50000, 8000, 2),
-(3, CURDATE() + INTERVAL '10:45' HOUR_MINUTE, 47000, 50000, 3000, 2);
+INSERT INTO transaksi (id, waktu, total, bayar, user_id) VALUES
+(1, CURDATE() - INTERVAL 1 DAY + INTERVAL '12:10' HOUR_MINUTE, 21000, 25000, 2),
+(2, CURDATE() + INTERVAL '09:30' HOUR_MINUTE, 42000, 50000, 2),
+(3, CURDATE() + INTERVAL '10:45' HOUR_MINUTE, 47000, 50000, 2);
 
 INSERT INTO transaksi_item (transaksi_id, menu_id, nama_menu, harga, jumlah) VALUES
 (1, 'M001', 'Nasi Goreng', 15000, 1),
 (1, 'M007', 'Es Jeruk', 6000, 1),
 (2, 'M003', 'Mie Ayam', 13000, 2),
-(2, 'M006', 'Es Teh', 8000, 2),
+(2, 'M006', 'Es Teh', 2),
 (3, 'M004', 'Ayam Geprek', 16000, 1),
 (3, 'M001', 'Nasi Goreng', 15000, 1),
-(3, 'M008', 'Kopi Susu', 8000, 2);
+(3, 'M008', 'Kopi Susu', 2);
