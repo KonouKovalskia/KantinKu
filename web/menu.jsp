@@ -5,9 +5,11 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f4f3f1">
         <link rel="icon" href="tanda.svg">
         <title>Menu - KantinKu</title>
         <link rel="stylesheet" href="style.css">
+        <link rel="expect" href="#isi" blocking="render">
     </head>
     <body>
         <% String halaman = "menu"; boolean khususAdmin = true; %>
@@ -32,6 +34,8 @@
                     menipis++;
                 }
             }
+            String ringkasan = daftar.size() + " menu" + (habis > 0 ? ", " + habis + " habis" : "") + (menipis > 0 ? ", " + menipis + " menipis" : "");
+            boolean panelTerbuka = dipilih != null || request.getParameter("baru") != null;
             String ukuranDipilih = "Biasa";
             if (dipilih instanceof Makanan) {
                 ukuranDipilih = ((Makanan) dipilih).getPorsi();
@@ -42,89 +46,99 @@
         <div class="judul">
             <div>
                 <h1>Menu</h1>
-                <p class="sub"><%= daftar.size() %> menu, <%= habis %> habis, <%= menipis %> menipis</p>
+                <p class="sub"><%= ringkasan %></p>
             </div>
-            <a class="tombol-utama" href="menu.jsp#form">Tambah menu</a>
+            <a class="tombol-utama" id="tambah" href="menu.jsp?baru=1" data-tukar="panel">Tambah menu</a>
         </div>
-        <div class="kolom-2">
-            <section aria-label="Daftar menu">
-                <% if (daftar.isEmpty()) { %>
-                <p class="kosong">Belum ada menu. Tambahkan menu pertama lewat form.</p>
-                <% } else { %>
-                <table class="tabel tabel-hp">
-                    <thead>
-                        <tr><th>ID</th><th>Nama</th><th>Kategori</th><th class="kanan">Harga jual</th><th class="kanan">Stok</th><th><span class="redup">Aksi</span></th></tr>
-                    </thead>
-                    <tbody>
-                        <% for (MenuItem m : daftar) {
-                            String ukuran = m instanceof Makanan ? ((Makanan) m).getPorsi() : ((Minuman) m).getUkuran(); %>
-                        <tr<%= dipilih != null && dipilih.getId().equals(m.getId()) ? " class=\"dipilih\"" : "" %>>
-                            <td class="mono redup hp-sembunyi"><%= m.getId() %></td>
-                            <td><%= aman(m.getNama()) %></td>
-                            <td class="hp-baris2"><%= m.getKategori() %> &middot; <%= ukuran %><span class="hanya-hp-inline"> &middot; stok <%= m.getStok() %></span></td>
-                            <td class="kanan uang"><%= Transaksi.formatRupiah(m.hitungHarga()) %></td>
-                            <td class="kanan angka hp-sembunyi">
-                                <% if (m.getStok() == 0) { %><span class="pil pil-habis">Habis</span><% } else if (m.getStok() <= 5) { %><span class="pil pil-menipis">Sisa <%= m.getStok() %></span><% } else { %><%= m.getStok() %><% } %>
-                            </td>
-                            <td class="hp-baris2">
-                                <div class="aksi">
-                                    <a class="tombol-teks" href="menu.jsp?id=<%= m.getId() %>#form">Edit</a>
-                                    <form method="post" action="MenuServlet" onsubmit="return confirm('Hapus <%= aman(m.getNama()).replace("'", "") %> dari menu?')">
-                                        <input type="hidden" name="aksi" value="hapus">
-                                        <input type="hidden" name="id" value="<%= m.getId() %>">
-                                        <button type="submit" class="tombol-teks negatif">Hapus</button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                        <% } %>
-                    </tbody>
-                </table>
-                <% } %>
-            </section>
-            <aside class="kartu form-menu" id="form" aria-labelledby="judul-form">
-                <div class="kartu-kepala">
-                    <h2 id="judul-form"><%= dipilih == null ? "Tambah menu" : "Ubah " + dipilih.getId() %></h2>
-                    <% if (dipilih != null) { %><a class="tombol-teks" href="menu.jsp">Batal</a><% } %>
+        <section class="kartu kartu-tabel" aria-label="Daftar menu">
+            <% if (daftar.isEmpty()) { %>
+            <p class="kosong">Belum ada menu. Tekan Tambah menu untuk membuat yang pertama.</p>
+            <% } else { %>
+            <table class="tabel tabel-hp tabel-menu">
+                <thead>
+                    <tr><th>ID</th><th>Nama</th><th>Kategori</th><th class="kanan">Harga jual</th><th class="kanan">Stok</th><th><span class="sembunyi-label">Aksi</span></th></tr>
+                </thead>
+                <tbody>
+                    <% for (MenuItem m : daftar) {
+                        String ukuran = m instanceof Makanan ? ((Makanan) m).getPorsi() : ((Minuman) m).getUkuran();
+                        String namaMenu = aman(m.getNama()); %>
+                    <tr style="--vt: baris-<%= m.getId() %>">
+                        <td class="mono redup hp-sembunyi"><%= m.getId() %></td>
+                        <td class="nama"><%= namaMenu %></td>
+                        <td class="redup hp-baris2"><%= m.getKategori() %><%= "Besar".equals(ukuran) ? ", besar" : "" %></td>
+                        <td class="kanan uang"><%= Transaksi.formatRupiah(m.hitungHarga()) %></td>
+                        <td class="kanan angka stok">
+                            <% if (m.getStok() == 0) { %><span class="pil pil-habis">Habis</span><% } else if (m.getStok() <= 5) { %><span class="pil pil-menipis">Sisa <%= m.getStok() %></span><% } else { %><span class="hanya-hp-inline">stok </span><%= m.getStok() %><% } %>
+                        </td>
+                        <td class="sel-aksi">
+                            <div class="aksi">
+                                <a class="tombol-ikon" id="ubah-<%= m.getId() %>" href="menu.jsp?id=<%= m.getId() %>" data-tukar="panel" aria-label="Ubah <%= namaMenu %>" title="Ubah"><svg class="ikon" aria-hidden="true"><use href="#i-ubah"/></svg></a>
+                                <form method="post" action="MenuServlet" data-tukar="menu" data-tanya="<%= namaMenu %>">
+                                    <input type="hidden" name="aksi" value="hapus">
+                                    <input type="hidden" name="id" value="<%= m.getId() %>">
+                                    <button type="submit" class="tombol-ikon" id="hapus-<%= m.getId() %>" aria-label="Hapus <%= namaMenu %>" title="Hapus"><svg class="ikon" aria-hidden="true"><use href="#i-hapus"/></svg></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <% } %>
+                </tbody>
+            </table>
+            <% } %>
+        </section>
+
+        <dialog class="panel" id="panel" aria-labelledby="judul-panel"<%= panelTerbuka ? " open" : "" %>>
+            <div class="kartu-kepala">
+                <h2 id="judul-panel"><%= dipilih == null ? "Tambah menu" : "Ubah " + aman(dipilih.getNama()) %></h2>
+                <a class="tombol-ikon" href="menu.jsp" data-batal aria-label="Tutup"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></a>
+            </div>
+            <form method="post" action="MenuServlet" data-tukar="menu">
+                <input type="hidden" name="aksi" value="<%= dipilih == null ? "tambah" : "ubah" %>">
+                <input type="hidden" name="id" value="<%= dipilih == null ? "" : dipilih.getId() %>">
+                <div class="field">
+                    <label for="nama">Nama</label>
+                    <input type="text" id="nama" name="nama" maxlength="50" autocomplete="off" value="<%= dipilih == null ? "" : aman(dipilih.getNama()) %>" required autofocus>
                 </div>
-                <form method="post" action="MenuServlet">
-                    <input type="hidden" name="aksi" value="<%= dipilih == null ? "tambah" : "ubah" %>">
-                    <input type="hidden" name="id" value="<%= dipilih == null ? "" : dipilih.getId() %>">
+                <div class="baris-2">
                     <div class="field">
-                        <label for="nama">Nama</label>
-                        <input type="text" id="nama" name="nama" maxlength="50" value="<%= dipilih == null ? "" : aman(dipilih.getNama()) %>" required>
+                        <label for="kategori">Kategori</label>
+                        <select id="kategori" name="kategori">
+                            <option<%= dipilih != null && dipilih.getKategori().equals("Makanan") ? " selected" : "" %>>Makanan</option>
+                            <option<%= dipilih != null && dipilih.getKategori().equals("Minuman") ? " selected" : "" %>>Minuman</option>
+                        </select>
                     </div>
-                    <div class="baris-2">
-                        <div class="field">
-                            <label for="kategori">Kategori</label>
-                            <select id="kategori" name="kategori">
-                                <option<%= dipilih != null && dipilih.getKategori().equals("Makanan") ? " selected" : "" %>>Makanan</option>
-                                <option<%= dipilih != null && dipilih.getKategori().equals("Minuman") ? " selected" : "" %>>Minuman</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="ukuran">Porsi/ukuran</label>
-                            <select id="ukuran" name="ukuran">
-                                <option<%= ukuranDipilih.equals("Biasa") ? " selected" : "" %>>Biasa</option>
-                                <option<%= ukuranDipilih.equals("Besar") ? " selected" : "" %>>Besar</option>
-                            </select>
-                        </div>
+                    <div class="field">
+                        <label for="ukuran">Ukuran</label>
+                        <select id="ukuran" name="ukuran" aria-describedby="info-ukuran">
+                            <option<%= ukuranDipilih.equals("Biasa") ? " selected" : "" %>>Biasa</option>
+                            <option<%= ukuranDipilih.equals("Besar") ? " selected" : "" %>>Besar</option>
+                        </select>
                     </div>
-                    <div class="baris-2">
-                        <div class="field">
-                            <label for="harga">Harga dasar</label>
-                            <input type="number" id="harga" name="harga" min="1" inputmode="numeric" value="<%= dipilih == null ? "" : dipilih.getHargaDasar() %>" required>
-                        </div>
-                        <div class="field">
-                            <label for="stok">Stok</label>
-                            <input type="number" id="stok" name="stok" min="0" inputmode="numeric" value="<%= dipilih == null ? "" : dipilih.getStok() %>" required>
-                        </div>
+                </div>
+                <p class="redup kecil info-field" id="info-ukuran">Besar menambah Rp5.000 untuk makanan, Rp3.000 untuk minuman.</p>
+                <div class="baris-2">
+                    <div class="field">
+                        <label for="harga">Harga dasar</label>
+                        <input type="number" id="harga" name="harga" min="1" inputmode="numeric" autocomplete="off" value="<%= dipilih == null ? "" : dipilih.getHargaDasar() %>" required>
                     </div>
-                    <p class="redup kecil" style="margin: -4px 0 16px">Porsi atau ukuran besar menambah Rp5.000 untuk makanan dan Rp3.000 untuk minuman.</p>
-                    <button type="submit" class="tombol-utama penuh">Simpan</button>
-                </form>
-            </aside>
-        </div>
+                    <div class="field">
+                        <label for="stok">Stok</label>
+                        <input type="number" id="stok" name="stok" min="0" inputmode="numeric" autocomplete="off" value="<%= dipilih == null ? "" : dipilih.getStok() %>" required>
+                    </div>
+                </div>
+                <button type="submit" class="tombol-utama besar penuh">Simpan</button>
+            </form>
+        </dialog>
+
+        <dialog class="konfirmasi" id="konfirmasi" aria-labelledby="judul-konfirmasi" aria-describedby="isi-konfirmasi" closedby="any">
+            <h2 id="judul-konfirmasi">Hapus menu?</h2>
+            <p class="redup" id="isi-konfirmasi">Menu tidak lagi tampil di Kasir. Riwayat transaksinya tetap tersimpan.</p>
+            <div class="aksi">
+                <button type="button" class="tombol" data-batal autofocus>Batal</button>
+                <button type="button" class="tombol-bahaya" data-setuju>Hapus</button>
+            </div>
+        </dialog>
         </main>
+        <script src="gerak.js"></script>
     </body>
 </html>

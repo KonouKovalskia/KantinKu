@@ -5,9 +5,11 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f4f3f1">
         <link rel="icon" href="tanda.svg">
         <title>Kasir - KantinKu</title>
         <link rel="stylesheet" href="style.css">
+        <link rel="expect" href="#isi" blocking="render">
     </head>
     <body>
         <% String halaman = "kasir"; boolean khususAdmin = false; %>
@@ -48,12 +50,12 @@
                         <h1 id="judul-kasir">Kasir</h1>
                         <p class="sub">Transaksi berikutnya <span class="mono"><%= Transaksi.buatId(nomorBerikut) %></span></p>
                     </div>
+                    <nav class="filter" aria-label="Kategori menu">
+                        <a id="k-semua" href="kasir.jsp" data-tukar="saring"<%= kategori == null ? " class=\"aktif\" aria-current=\"true\"" : "" %>>Semua</a>
+                        <a id="k-makanan" href="kasir.jsp?k=Makanan" data-tukar="saring"<%= "Makanan".equals(kategori) ? " class=\"aktif\" aria-current=\"true\"" : "" %>>Makanan</a>
+                        <a id="k-minuman" href="kasir.jsp?k=Minuman" data-tukar="saring"<%= "Minuman".equals(kategori) ? " class=\"aktif\" aria-current=\"true\"" : "" %>>Minuman</a>
+                    </nav>
                 </div>
-                <nav class="filter" aria-label="Kategori menu">
-                    <a href="kasir.jsp"<%= kategori == null ? " class=\"aktif\"" : "" %>>Semua</a>
-                    <a href="kasir.jsp?k=Makanan"<%= "Makanan".equals(kategori) ? " class=\"aktif\"" : "" %>>Makanan</a>
-                    <a href="kasir.jsp?k=Minuman"<%= "Minuman".equals(kategori) ? " class=\"aktif\"" : "" %>>Minuman</a>
-                </nav>
                 <div class="menu-grid">
                     <%
                         int tampil = 0;
@@ -64,25 +66,24 @@
                             tampil++;
                             Integer jumlah = diKeranjang.get(m.getId());
                     %>
-                    <form method="post" action="KasirServlet">
+                    <form method="post" action="KasirServlet" data-tukar="kasir">
                         <input type="hidden" name="aksi" value="tambah">
                         <input type="hidden" name="id" value="<%= m.getId() %>">
                         <input type="hidden" name="jumlah" value="1">
-                        <button type="submit" class="kotak<%= jumlah != null ? " ada" : "" %>" title="<%= aman(m.getNama()) %>"<%= m.dapatDipesan() ? "" : " disabled" %>>
+                        <input type="hidden" name="k" value="<%= kategori == null ? "" : kategori %>">
+                        <button type="submit" id="kotak-<%= m.getId() %>" class="kotak<%= jumlah != null ? " ada" : "" %>" style="--vt: kotak-<%= m.getId() %>" title="<%= aman(m.getNama()) %>, stok <%= m.getStok() %>"<%= m.dapatDipesan() ? "" : " disabled" %>>
                             <span class="nama"><%= aman(m.getNama()) %></span>
-                            <span class="uang"><%= Transaksi.formatRupiah(m.hitungHarga()) %></span>
-                            <span class="info">
-                                <% if (jumlah != null) { %>
-                                <span class="di-keranjang"><%= jumlah %> di keranjang</span>
-                                <% } else { %>
-                                <span>stok <%= m.getStok() %></span>
-                                <% } %>
+                            <span class="harga">
+                                <span class="uang"><%= Transaksi.formatRupiah(m.hitungHarga()) %></span>
                                 <% if (!m.dapatDipesan()) { %>
                                 <span class="pil pil-habis">Habis</span>
                                 <% } else if (m.getStok() <= 5) { %>
                                 <span class="pil pil-menipis">Sisa <%= m.getStok() %></span>
                                 <% } %>
                             </span>
+                            <% if (jumlah != null) { %>
+                            <span class="lencana angka" style="--vt: lencana-<%= m.getId() %>"><%= jumlah %><span class="sembunyi-label"> di keranjang</span></span>
+                            <% } %>
                         </button>
                     </form>
                     <% } %>
@@ -95,38 +96,42 @@
             <aside class="kartu keranjang" id="keranjang" aria-labelledby="judul-keranjang">
                 <div class="kartu-kepala">
                     <h2 id="judul-keranjang">Keranjang</h2>
-                    <span class="redup"><%= jumlahItem %> item</span>
+                    <% if (jumlahItem > 0) { %><span class="redup angka"><%= jumlahItem %> item</span><% } %>
                 </div>
                 <% if (pesanan.isKosong()) { %>
-                <p class="kosong">Belum ada pesanan. Pilih menu di kiri.</p>
+                <p class="kosong">Belum ada pesanan. Tekan menu untuk menambahkan.</p>
                 <% } else { %>
-                <%
-                    int no = 1;
-                    for (PesananItem item : pesanan.getItems()) {
-                %>
-                <div class="item">
-                    <span class="nama"><%= aman(item.getMenu().getNama()) %></span>
-                    <span class="uang"><%= Transaksi.formatRupiah(item.getSubtotal()) %></span>
-                    <span class="redup angka"><%= item.getJumlah() %> x <%= Transaksi.formatRupiah(item.getMenu().hitungHarga()) %></span>
-                    <form method="post" action="KasirServlet">
-                        <input type="hidden" name="aksi" value="hapus">
-                        <input type="hidden" name="index" value="<%= no %>">
-                        <button type="submit" class="tombol-teks negatif kecil">Hapus</button>
-                    </form>
-                </div>
-                <%
-                        no++;
-                    }
-                %>
-                <div class="total">
-                    <span>Total</span>
-                    <span class="uang" id="total" data-total="<%= total %>"><%= Transaksi.formatRupiah(total) %></span>
-                </div>
-                <form method="post" action="KasirServlet">
+                <ul class="isi-keranjang">
+                    <%
+                        int no = 1;
+                        for (PesananItem item : pesanan.getItems()) {
+                            String namaItem = aman(item.getMenu().getNama());
+                    %>
+                    <li class="item" style="--vt: item-<%= item.getMenu().getId() %>">
+                        <span class="jumlah angka"><%= item.getJumlah() %>&times;</span>
+                        <span class="nama"><%= namaItem %><span class="redup angka"><%= Transaksi.formatRupiah(item.getMenu().hitungHarga()) %></span></span>
+                        <span class="uang"><%= Transaksi.formatRupiah(item.getSubtotal()) %></span>
+                        <form method="post" action="KasirServlet" data-tukar="kasir">
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="index" value="<%= no %>">
+                            <input type="hidden" name="k" value="<%= kategori == null ? "" : kategori %>">
+                            <button type="submit" class="tombol-ikon" aria-label="Hapus <%= namaItem %> dari keranjang" title="Hapus"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button>
+                        </form>
+                    </li>
+                    <%
+                            no++;
+                        }
+                    %>
+                </ul>
+                <form class="bayar" method="post" action="KasirServlet">
                     <input type="hidden" name="aksi" value="bayar">
+                    <div class="total">
+                        <span>Total</span>
+                        <span class="uang" id="total" data-total="<%= total %>"><%= Transaksi.formatRupiah(total) %></span>
+                    </div>
                     <div class="field">
                         <label for="bayar">Uang diterima</label>
-                        <input type="number" id="bayar" name="bayar" min="1" inputmode="numeric" required>
+                        <input type="number" id="bayar" name="bayar" min="1" inputmode="numeric" autocomplete="off" required>
                     </div>
                     <div class="cepat">
                         <button type="button" class="tombol" data-nominal="<%= total %>">Uang pas</button>
@@ -135,10 +140,10 @@
                         <% } %>
                     </div>
                     <div class="kembalian">
-                        <span>Kembalian</span>
+                        <span id="label-kembalian">Kembalian</span>
                         <b id="kembalian" class="angka" aria-live="polite">-</b>
                     </div>
-                    <button type="submit" class="tombol-utama penuh">Bayar</button>
+                    <button type="submit" class="tombol-utama besar penuh">Bayar</button>
                 </form>
                 <% } %>
             </aside>
@@ -150,6 +155,7 @@
         </a>
         <% } %>
         </main>
+        <script src="gerak.js"></script>
         <script src="kasir.js"></script>
     </body>
 </html>

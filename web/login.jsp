@@ -14,26 +14,26 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Masuk - KantinKu</title>
+        <meta name="theme-color" content="#f4f3f1">
         <link rel="icon" href="tanda.svg">
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
         <main class="login-latar">
             <div class="kartu login">
-                <span class="merek"><img src="tanda.svg" alt="">KantinKu</span>
+                <img class="tanda" src="tanda.svg" alt="" width="36" height="36">
                 <h1>Masuk ke KantinKu</h1>
-                <p class="sub">Kasir kantin kampus</p>
                 <% if (error != null) { %><p class="error" role="alert"><%= error.replace("&", "&amp;").replace("<", "&lt;") %></p><% } %>
                 <form method="post" action="LoginServlet">
                     <div class="field">
                         <label for="username">Username</label>
-                        <input type="text" id="username" name="username" autocomplete="username" required>
+                        <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
                     </div>
                     <div class="field">
                         <label for="password">Password</label>
                         <input type="password" id="password" name="password" autocomplete="current-password" required>
                     </div>
-                    <button type="submit" class="tombol-utama penuh">Masuk</button>
+                    <button type="submit" class="tombol-utama besar penuh">Masuk</button>
                 </form>
             </div>
         </main>

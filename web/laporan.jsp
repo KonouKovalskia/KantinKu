@@ -5,9 +5,11 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f4f3f1">
         <link rel="icon" href="tanda.svg">
         <title>Laporan - KantinKu</title>
         <link rel="stylesheet" href="style.css">
+        <link rel="expect" href="#isi" blocking="render">
     </head>
     <body>
         <% String halaman = "laporan"; boolean khususAdmin = true; %>
@@ -31,7 +33,7 @@
                 <h1>Laporan</h1>
                 <p class="sub"><%= hariIni ? "Hari ini, " : "" %><%= namaTanggal %></p>
             </div>
-            <form method="get" action="laporan.jsp" class="form-tanggal">
+            <form method="get" action="laporan.jsp" class="form-tanggal" data-tukar="tanggal">
                 <label for="tanggal" class="sembunyi-label">Tanggal</label>
                 <input type="date" id="tanggal" name="tanggal" value="<%= tanggal %>" max="<%= LocalDate.now() %>">
                 <button type="submit" class="tombol">Tampilkan</button>
@@ -98,20 +100,21 @@
                 <div class="nilai angka"><%= Transaksi.formatRupiah(laporan.hitungRataRata(tanggal)) %></div>
             </div>
         </section>
+        <% if (terlaris.isEmpty()) { %>
+        <p class="kosong kosong-laporan">Belum ada penjualan pada tanggal ini.</p>
+        <% } else { %>
         <div class="laporan-grid">
             <section class="kartu grafik" aria-labelledby="judul-grafik">
                 <div class="kartu-kepala">
                     <h2 id="judul-grafik">Penjualan per jam</h2>
-                    <span class="redup kecil"><%= String.format("%02d:00", jamAwal) %> sampai <%= String.format("%02d:59", jamAkhir) %></span>
+                    <span class="redup kecil">Tersibuk <%= String.format("%02d:00", puncak) %></span>
                 </div>
-                <svg viewBox="0 0 <%= lebar %> <%= tinggi %>" role="img" aria-label="Grafik penjualan per jam, puncak <%= terbesar == 0 ? "tidak ada" : String.format("%02d:00", puncak) + " " + Transaksi.formatRupiah(terbesar) %>">
-                    <% if (terbesar > 0) {
-                        for (int g = 1; g <= jumlahGaris; g++) {
-                            double y = atas + tinggiPlot - (double) g * langkah / puncakSumbu * tinggiPlot; %>
-                    <line x1="<%= kiri %>" x2="<%= lebar %>" y1="<%= y %>" y2="<%= y %>" stroke="#e5e5e5" stroke-width="1"/>
+                <svg viewBox="0 0 <%= lebar %> <%= tinggi %>" role="img" aria-label="Grafik penjualan per jam, puncak <%= String.format("%02d:00", puncak) %> <%= Transaksi.formatRupiah(terbesar) %>">
+                    <% for (int g = 1; g <= jumlahGaris; g++) {
+                        double y = atas + tinggiPlot - (double) g * langkah / puncakSumbu * tinggiPlot; %>
+                    <line class="kisi" x1="<%= kiri %>" x2="<%= lebar %>" y1="<%= y %>" y2="<%= y %>"/>
                     <text x="<%= kiri - 8 %>" y="<%= y + 4 %>" text-anchor="end"><%= (g * langkah) / 1000 %>rb</text>
-                    <% }
-                    } %>
+                    <% } %>
                     <text x="<%= kiri - 8 %>" y="<%= atas + tinggiPlot + 4 %>" text-anchor="end">0</text>
                     <% for (int j = jamAwal; j <= jamAkhir; j++) {
                         int nilai = perJam[j];
@@ -120,36 +123,38 @@
                         if (nilai > 0) {
                             double h = (double) nilai / puncakSumbu * tinggiPlot;
                             double y = atas + tinggiPlot - h; %>
-                    <rect x="<%= x %>" y="<%= y %>" width="<%= lebarBatang %>" height="<%= h %>" fill="<%= j == jamSorot ? "#1d5fbf" : "#8a8a8a" %>"><title><%= String.format("%02d:00", j) %>, <%= Transaksi.formatRupiah(nilai) %></title></rect>
+                    <rect class="batang<%= j == jamSorot ? " sorot" : "" %>" style="--urut: <%= j - jamAwal %>" x="<%= x %>" y="<%= y %>" width="<%= lebarBatang %>" height="<%= h %>"><title><%= String.format("%02d:00", j) %>, <%= Transaksi.formatRupiah(nilai) %></title></rect>
+                    <% if (j == jamSorot) { %>
+                    <text class="nilai-batang" x="<%= x + lebarBatang / 2 %>" y="<%= y - 7 %>" text-anchor="middle"><%= Transaksi.formatRupiah(nilai) %></text>
                     <% }
+                        }
                         if ((j - jamAwal) % 2 == 0) { %>
                     <text x="<%= x + lebarBatang / 2 %>" y="<%= tinggi - 8 %>" text-anchor="middle"><%= String.format("%02d", j) %></text>
                     <% }
                     } %>
-                    <line x1="<%= kiri %>" x2="<%= lebar %>" y1="<%= atas + tinggiPlot %>" y2="<%= atas + tinggiPlot %>" stroke="#0a0a0a" stroke-width="1"/>
+                    <line class="sumbu" x1="<%= kiri %>" x2="<%= lebar %>" y1="<%= atas + tinggiPlot %>" y2="<%= atas + tinggiPlot %>"/>
                 </svg>
-                <p class="redup kecil"><%= terbesar == 0 ? "Belum ada penjualan pada tanggal ini." : (sorotSekarang ? "Biru: jam sekarang. " : "Biru: jam tersibuk. ") + "Puncak " + String.format("%02d:00", puncak) + ", " + Transaksi.formatRupiah(terbesar) + "." %></p>
+                <% if (sorotSekarang) { %><p class="redup kecil">Biru: jam sekarang.</p><% } %>
             </section>
             <section class="kartu" aria-labelledby="judul-terlaris">
                 <div class="kartu-kepala">
                     <h2 id="judul-terlaris">Menu terlaris</h2>
                     <span class="redup kecil">porsi terjual</span>
                 </div>
-                <% if (terlaris.isEmpty()) { %>
-                <p class="kosong">Belum ada penjualan pada tanggal ini.</p>
-                <% } else { %>
                 <ol class="peringkat">
-                    <% for (Map.Entry<String, Integer> e : terlaris) { %>
+                    <% int urut = 0;
+                    for (Map.Entry<String, Integer> e : terlaris) { %>
                     <li>
                         <div class="baris"><span><%= aman(e.getKey()) %></span><span class="angka"><%= e.getValue() %></span></div>
-                        <div class="garis" style="width: <%= e.getValue() * 100 / terlarisMaks %>%"></div>
+                        <div class="garis" style="--urut: <%= urut++ %>; width: <%= e.getValue() * 100 / terlarisMaks %>%"></div>
                     </li>
                     <% } %>
                 </ol>
-                <% } %>
             </section>
         </div>
         <% } %>
+        <% } %>
         </main>
+        <script src="gerak.js"></script>
     </body>
 </html>

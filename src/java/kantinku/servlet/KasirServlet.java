@@ -60,6 +60,11 @@ public class KasirServlet extends HttpServlet {
         } catch (KantinException e) {
             session.setAttribute("error", e.getMessage());
         }
-        response.sendRedirect("kasir.jsp");
+        String kategori = request.getParameter("k");
+        if ("Makanan".equals(kategori) || "Minuman".equals(kategori)) {
+            response.sendRedirect("kasir.jsp?k=" + kategori);
+        } else {
+            response.sendRedirect("kasir.jsp");
+        }
     }
 }

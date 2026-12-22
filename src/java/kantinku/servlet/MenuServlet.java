@@ -1,6 +1,7 @@
 package kantinku.servlet;
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -35,6 +36,7 @@ public class MenuServlet extends HttpServlet {
             return;
         }
         String aksi = request.getParameter("aksi");
+        String tujuan = "menu.jsp";
         try (KasirService service = new KasirService()) {
             if ("hapus".equals(aksi)) {
                 service.hapusMenu(request.getParameter("id"));
@@ -62,7 +64,12 @@ public class MenuServlet extends HttpServlet {
             }
         } catch (KantinException e) {
             session.setAttribute("error", e.getMessage());
+            if ("ubah".equals(aksi) && request.getParameter("id") != null) {
+                tujuan = "menu.jsp?id=" + URLEncoder.encode(request.getParameter("id"), "UTF-8");
+            } else if ("tambah".equals(aksi)) {
+                tujuan = "menu.jsp?baru=1";
+            }
         }
-        response.sendRedirect("menu.jsp");
+        response.sendRedirect(tujuan);
     }
 }

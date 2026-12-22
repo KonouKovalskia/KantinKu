@@ -27,6 +27,15 @@
     session.removeAttribute("error");
     String peran = pengguna.isAdmin() ? "Admin" : "Kasir";
 %>
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-garis" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></symbol>
+    <symbol id="i-silang" viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></symbol>
+    <symbol id="i-cek" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
+    <symbol id="i-seru" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.2"/><path d="M10 6.4v4.4M10 13.5v.1"/></symbol>
+    <symbol id="i-ubah" viewBox="0 0 20 20"><path d="M4 16l.8-3.4L13 4.4l2.6 2.6-8.2 8.2zM11.4 6l2.6 2.6"/></symbol>
+    <symbol id="i-hapus" viewBox="0 0 20 20"><path d="M4 5.8h12M8 5.8V4h4v1.8M5.6 5.8l.7 10.2h7.4l.7-10.2M8.6 8.8v4.4M11.4 8.8v4.4"/></symbol>
+</svg>
+<a class="lompat" href="#isi">Langsung ke isi</a>
 <header class="bar">
     <div class="bar-isi">
         <a class="merek" href="<%= pengguna.isAdmin() ? "menu.jsp" : "kasir.jsp" %>"><img src="tanda.svg" alt="">KantinKu</a>
@@ -37,19 +46,19 @@
             <% if (pengguna.isAdmin()) { %><a href="laporan.jsp"<%= kelasAktif(halaman, "laporan") %>>Laporan</a><% } %>
         </nav>
         <div class="akun"><b><%= aman(pengguna.getNama()) %></b><span><%= peran %></span><a class="tombol-teks" href="LoginServlet">Keluar</a></div>
-        <details class="nav-hp">
-            <summary aria-label="Buka navigasi"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-            <div class="lembar">
-                <% if (pengguna.isAdmin()) { %><a href="menu.jsp"<%= kelasAktif(halaman, "menu") %>>Menu</a><% } %>
-                <a href="kasir.jsp"<%= kelasAktif(halaman, "kasir") %>>Kasir</a>
-                <a href="riwayat.jsp"<%= kelasAktif(halaman, "riwayat") %>>Riwayat</a>
-                <% if (pengguna.isAdmin()) { %><a href="laporan.jsp"<%= kelasAktif(halaman, "laporan") %>>Laporan</a><% } %>
-                <span class="redup kecil"><%= aman(pengguna.getNama()) %> &middot; <%= peran %></span>
-                <a href="LoginServlet">Keluar</a>
-            </div>
-        </details>
+        <button type="button" class="tombol-ikon buka-nav" popovertarget="nav-hp" aria-label="Buka navigasi"><svg class="ikon" aria-hidden="true"><use href="#i-garis"/></svg></button>
+        <div class="lembar" id="nav-hp" popover>
+            <% if (pengguna.isAdmin()) { %><a href="menu.jsp"<%= kelasAktif(halaman, "menu") %>>Menu</a><% } %>
+            <a href="kasir.jsp"<%= kelasAktif(halaman, "kasir") %>>Kasir</a>
+            <a href="riwayat.jsp"<%= kelasAktif(halaman, "riwayat") %>>Riwayat</a>
+            <% if (pengguna.isAdmin()) { %><a href="laporan.jsp"<%= kelasAktif(halaman, "laporan") %>>Laporan</a><% } %>
+            <span class="redup kecil"><%= aman(pengguna.getNama()) %> &middot; <%= peran %></span>
+            <a href="LoginServlet">Keluar</a>
+        </div>
     </div>
 </header>
-<main class="app">
-    <% if (pesan != null) { %><p class="pesan" role="status"><%= aman(pesan) %></p><% } %>
-    <% if (error != null) { %><p class="error" role="alert"><%= aman(error) %></p><% } %>
+<div class="toast-wadah" aria-live="polite">
+    <% if (pesan != null) { %><div class="toast toast-sukses"><svg class="ikon" aria-hidden="true"><use href="#i-cek"/></svg><p><%= aman(pesan) %></p><button type="button" class="tombol-ikon" data-tutup aria-label="Tutup pesan"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button></div><% } %>
+    <% if (error != null) { %><div class="toast toast-gagal" role="alert"><svg class="ikon" aria-hidden="true"><use href="#i-seru"/></svg><p><%= aman(error) %></p><button type="button" class="tombol-ikon" data-tutup aria-label="Tutup pesan"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button></div><% } %>
+</div>
+<main class="app" id="isi" tabindex="-1">
