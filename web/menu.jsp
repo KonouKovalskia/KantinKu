@@ -119,11 +119,11 @@
                 <div class="baris-2">
                     <div class="field">
                         <label for="harga">Harga dasar</label>
-                        <input type="number" id="harga" name="harga" min="1" inputmode="numeric" autocomplete="off" value="<%= dipilih == null ? "" : dipilih.getHargaDasar() %>" required>
+                        <input type="number" id="harga" name="harga" min="1" max="1000000" inputmode="numeric" autocomplete="off" value="<%= dipilih == null ? "" : dipilih.getHargaDasar() %>" required>
                     </div>
                     <div class="field">
                         <label for="stok">Stok</label>
-                        <input type="number" id="stok" name="stok" min="0" inputmode="numeric" autocomplete="off" value="<%= dipilih == null ? "" : dipilih.getStok() %>" required>
+                        <input type="number" id="stok" name="stok" min="0" max="1000" inputmode="numeric" autocomplete="off" value="<%= dipilih == null ? "" : dipilih.getStok() %>" required>
                     </div>
                 </div>
                 <button type="submit" class="tombol-utama besar penuh">Simpan</button>

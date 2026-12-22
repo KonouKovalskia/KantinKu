@@ -37,6 +37,8 @@ Aplikasi berjalan di Render (Docker, paket gratis), database di TiDB Cloud Start
 2. Isi database: `./siapkan_db.sh -h HOST -P 4000 -u USER --ssl-ca=/etc/ssl/cert.pem --ssl-verify-server-cert`. Skrip ini membuat password admin dan kasir acak dan menampilkannya satu kali.
 3. Di Render pilih New, Blueprint, lalu repo ini. Isi `DB_URL` dengan `jdbc:mysql://HOST:4000/db_kantinku?sslMode=VERIFY_IDENTITY`, serta `DB_USER` dan `DB_PASSWORD`.
 
+Sebelum demo, jalankan `./reset_demo.sh` dengan opsi yang sama seperti langkah 2. Skrip ini menghapus semua transaksi online dan menggantinya dengan transaksi contoh bertanggal hari itu. Menu dan akun tidak berubah.
+
 Layanan gratis Render tidur setelah 15 menit tanpa pengunjung, dan pembukaan berikutnya butuh sekitar satu menit.
 
 ## Akun lokal

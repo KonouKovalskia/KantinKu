@@ -131,7 +131,7 @@
                     </div>
                     <div class="field">
                         <label for="bayar">Uang diterima</label>
-                        <input type="number" id="bayar" name="bayar" min="1" inputmode="numeric" autocomplete="off" required>
+                        <input type="number" id="bayar" name="bayar" min="1" max="100000000" inputmode="numeric" autocomplete="off" required>
                     </div>
                     <div class="cepat">
                         <button type="button" class="tombol" data-nominal="<%= total %>">Uang pas</button>

@@ -42,7 +42,7 @@ public class MenuServlet extends HttpServlet {
                 service.hapusMenu(request.getParameter("id"));
                 session.setAttribute("pesan", "Menu berhasil dihapus.");
             } else {
-                String nama = Validasi.cekTidakKosong(request.getParameter("nama"), "Nama menu");
+                String nama = Validasi.cekNama(request.getParameter("nama"));
                 int harga = Validasi.parseHarga(request.getParameter("harga"));
                 int stok = Validasi.parseStok(request.getParameter("stok"));
                 String ukuran = "Besar".equals(request.getParameter("ukuran")) ? "Besar" : "Biasa";

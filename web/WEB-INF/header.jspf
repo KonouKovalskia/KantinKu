@@ -12,6 +12,7 @@
     }
 %>
 <%
+    response.setHeader("Cache-Control", "no-store");
     Pengguna pengguna = (Pengguna) session.getAttribute("pengguna");
     if (pengguna == null) {
         response.sendRedirect("login.jsp");
