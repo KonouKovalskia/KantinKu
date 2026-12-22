@@ -122,10 +122,11 @@
                         double lebarBatang = slot * 0.6;
                         if (nilai > 0) {
                             double h = (double) nilai / puncakSumbu * tinggiPlot;
-                            double y = atas + tinggiPlot - h; %>
+                            double y = atas + tinggiPlot - h;
+                            boolean tepi = x + lebarBatang / 2 > lebar - 90; %>
                     <rect class="batang<%= j == jamSorot ? " sorot" : "" %>" style="--urut: <%= j - jamAwal %>" x="<%= x %>" y="<%= y %>" width="<%= lebarBatang %>" height="<%= h %>"><title><%= String.format("%02d:00", j) %>, <%= Transaksi.formatRupiah(nilai) %></title></rect>
                     <% if (j == jamSorot) { %>
-                    <text class="nilai-batang" x="<%= x + lebarBatang / 2 %>" y="<%= y - 7 %>" text-anchor="middle"><%= Transaksi.formatRupiah(nilai) %></text>
+                    <text class="nilai-batang" x="<%= tepi ? x + lebarBatang : x + lebarBatang / 2 %>" y="<%= y - 7 %>" text-anchor="<%= tepi ? "end" : "middle" %>"><%= Transaksi.formatRupiah(nilai) %></text>
                     <% }
                         }
                         if ((j - jamAwal) % 2 == 0) { %>

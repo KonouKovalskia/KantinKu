@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Context path="/KantinKu">
+    <JarScanner>
+        <JarScanFilter defaultTldScan="false" defaultPluggabilityScan="false"/>
+    </JarScanner>
     <CookieProcessor sameSiteCookies="lax"/>
     <Valve className="org.apache.catalina.valves.RemoteIpValve" protocolHeader="x-forwarded-proto"/>
 </Context>
