@@ -15,17 +15,11 @@ if [ "$JAWAB" != reset ]; then
     exit 1
 fi
 
-CACHE=""
-if mysql "$@" -N -e "SELECT VERSION()" | grep -q TiDB; then
-    CACHE=" AUTO_ID_CACHE 1"
-fi
-
 {
     echo "SET time_zone = '+07:00';"
     sed -n -e '/^DROP TABLE IF EXISTS transaksi/p' \
         -e '/^CREATE TABLE transaksi/,/;$/p' \
-        -e '/^INSERT INTO transaksi/,/;$/p' db_kantinku.sql \
-        | sed "/^CREATE TABLE transaksi (/,/^);/ s/^);/)$CACHE;/"
+        -e '/^INSERT INTO transaksi/,/;$/p' db_kantinku.sql
 } | mysql "$@" db_kantinku
 
 echo "Selesai. Laporan hari ini berisi 2 transaksi contoh."

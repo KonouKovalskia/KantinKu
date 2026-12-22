@@ -5,7 +5,6 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 public class JDBC {
 
@@ -39,15 +38,11 @@ public class JDBC {
         return message;
     }
 
-    private void prepare(String query, boolean ambilKunci, Object... params) throws SQLException {
+    private void prepare(String query, Object... params) throws SQLException {
         if (stmt != null) {
             stmt.close();
         }
-        if (ambilKunci) {
-            stmt = con.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
-        } else {
-            stmt = con.prepareStatement(query);
-        }
+        stmt = con.prepareStatement(query);
         for (int i = 0; i < params.length; i++) {
             stmt.setObject(i + 1, params[i]);
         }
@@ -55,7 +50,7 @@ public class JDBC {
 
     public int runQuery(String query, Object... params) {
         try {
-            prepare(query, false, params);
+            prepare(query, params);
             int result = stmt.executeUpdate();
             message = "info: " + result + " rows affected";
             return result;
@@ -65,24 +60,8 @@ public class JDBC {
         }
     }
 
-    public int insertAmbilId(String query, Object... params) {
-        try {
-            prepare(query, true, params);
-            stmt.executeUpdate();
-            try (ResultSet kunci = stmt.getGeneratedKeys()) {
-                if (kunci.next()) {
-                    return kunci.getInt(1);
-                }
-            }
-            return -1;
-        } catch (SQLException e) {
-            message = e.getMessage();
-            return -1;
-        }
-    }
-
     public ResultSet getData(String query, Object... params) throws SQLException {
-        prepare(query, false, params);
+        prepare(query, params);
         return stmt.executeQuery();
     }
 

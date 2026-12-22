@@ -168,9 +168,10 @@ public class KasirService implements AutoCloseable {
         if (!db.mulaiTransaksi()) {
             throw new DatabaseException(db.getMessage());
         }
-        int nomor = db.insertAmbilId("INSERT INTO transaksi (waktu, total, bayar, user_id) VALUES (?, ?, ?, ?)",
-                Timestamp.valueOf(waktu), total, nominal, kasir.getId());
-        if (nomor < 0) {
+        int nomor = getNomorBerikut();
+        int tersimpan = db.runQuery("INSERT INTO transaksi (id, waktu, total, bayar, user_id) VALUES (?, ?, ?, ?, ?)",
+                nomor, Timestamp.valueOf(waktu), total, nominal, kasir.getId());
+        if (tersimpan < 1) {
             db.batalkanTransaksi();
             throw new DatabaseException(db.getMessage());
         }

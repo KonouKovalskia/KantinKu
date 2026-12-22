@@ -20,7 +20,6 @@ hash() { printf '%s' "$1" | shasum -a 256 | cut -d' ' -f1; }
 
 sed -e "s/$(hash admin123)/$(hash "$ADMIN")/" \
     -e "s/$(hash kasir123)/$(hash "$KASIR")/" \
-    -e '/^CREATE TABLE transaksi (/,/^);/ s/^);/) AUTO_ID_CACHE 1;/' \
     db_kantinku.sql | mysql "$@"
 
 echo "admin / $ADMIN"
