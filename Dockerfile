@@ -13,5 +13,6 @@ RUN mkdir -p web/WEB-INF/lib web/WEB-INF/classes \
 FROM tomcat:9-jre17-temurin
 ENV TZ=Asia/Jakarta
 ENV CATALINA_OPTS="-XX:+UseSerialGC -XX:MaxRAMPercentage=50 -XX:TieredStopAtLevel=1"
+RUN sed -i 's/port="8005"/port="-1"/' /usr/local/tomcat/conf/server.xml
 COPY --from=build /app/web /usr/local/tomcat/webapps/ROOT
 EXPOSE 8080
