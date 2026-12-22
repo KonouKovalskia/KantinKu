@@ -59,7 +59,7 @@ public class KasirService implements AutoCloseable {
         String pass = Validasi.cekTidakKosong(password, "Password");
         try (ResultSet rs = db.getData("SELECT id, username, nama, role FROM users WHERE username = ? AND password = ?",
                 user, hashPassword(pass))) {
-            if (rs != null && rs.next()) {
+            if (rs.next()) {
                 return new Pengguna(rs.getInt("id"), rs.getString("username"), rs.getString("nama"), rs.getString("role"));
             }
         } catch (SQLException e) {
@@ -85,7 +85,7 @@ public class KasirService implements AutoCloseable {
     public ArrayList<MenuItem> getDaftarMenu() throws DatabaseException {
         ArrayList<MenuItem> hasil = new ArrayList<>();
         try (ResultSet rs = db.getData("SELECT * FROM menu WHERE aktif = 1 ORDER BY id")) {
-            while (rs != null && rs.next()) {
+            while (rs.next()) {
                 hasil.add(bacaMenu(rs));
             }
         } catch (SQLException e) {
@@ -96,7 +96,7 @@ public class KasirService implements AutoCloseable {
 
     public MenuItem cariMenu(String id) throws KantinException {
         try (ResultSet rs = db.getData("SELECT * FROM menu WHERE id = ? AND aktif = 1", id)) {
-            if (rs != null && rs.next()) {
+            if (rs.next()) {
                 return bacaMenu(rs);
             }
         } catch (SQLException e) {
@@ -108,7 +108,7 @@ public class KasirService implements AutoCloseable {
     public String buatIdBaru() throws DatabaseException {
         try (ResultSet rs = db.getData("SELECT MAX(CAST(SUBSTRING(id, 2) AS UNSIGNED)) AS terbesar FROM menu")) {
             int terbesar = 0;
-            if (rs != null && rs.next()) {
+            if (rs.next()) {
                 terbesar = rs.getInt("terbesar");
             }
             return String.format("M%03d", terbesar + 1);
@@ -198,12 +198,21 @@ public class KasirService implements AutoCloseable {
         return transaksi;
     }
 
+    public int getNomorBerikut() throws DatabaseException {
+        try (ResultSet rs = db.getData("SELECT COALESCE(MAX(id), 0) + 1 AS berikut FROM transaksi")) {
+            rs.next();
+            return rs.getInt("berikut");
+        } catch (SQLException e) {
+            throw new DatabaseException(e.getMessage());
+        }
+    }
+
     public RiwayatTransaksi getRiwayat() throws DatabaseException {
         RiwayatTransaksi riwayat = new RiwayatTransaksi();
         String query = "SELECT t.id, t.waktu, t.total, t.bayar, u.nama AS kasir, i.menu_id, i.nama_menu, i.harga, i.jumlah, m.kategori "
                 + "FROM transaksi t JOIN users u ON u.id = t.user_id "
                 + "JOIN transaksi_item i ON i.transaksi_id = t.id "
-                + "JOIN menu m ON m.id = i.menu_id ORDER BY t.id, i.id";
+                + "JOIN menu m ON m.id = i.menu_id ORDER BY t.id, i.menu_id";
         try (ResultSet rs = db.getData(query)) {
             int nomorSekarang = -1;
             ArrayList<PesananItem> items = null;
@@ -211,7 +220,7 @@ public class KasirService implements AutoCloseable {
             int bayar = 0;
             LocalDateTime waktu = null;
             String kasir = null;
-            while (rs != null && rs.next()) {
+            while (rs.next()) {
                 int nomor = rs.getInt("id");
                 if (nomor != nomorSekarang) {
                     if (items != null) {

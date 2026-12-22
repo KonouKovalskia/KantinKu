@@ -18,7 +18,7 @@
             int nomorBerikut = 0;
             try (KasirService service = new KasirService()) {
                 daftar = service.getDaftarMenu();
-                nomorBerikut = service.getRiwayat().getSemua().size() + 1;
+                nomorBerikut = service.getNomorBerikut();
             } catch (KantinException e) {
                 out.print("<p class='error' role='alert'>" + aman(e.getMessage()) + "</p>");
             }

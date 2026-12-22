@@ -27,9 +27,19 @@ Aplikasi kasir kantin kampus berbasis web. Tugas Besar Pemrograman Berorientasi 
 3. Buka folder ini di NetBeans sebagai project, pilih server Apache Tomcat 9, lalu Run.
 4. Buka `http://localhost:8080/KantinKu`.
 
-Koneksi database memakai user `root` tanpa password (bawaan XAMPP). Jika berbeda, ubah di `src/java/kantinku/service/JDBC.java`.
+Koneksi database memakai user `root` tanpa password (bawaan XAMPP). Jika berbeda, isi environment variable `DB_URL`, `DB_USER`, dan `DB_PASSWORD`.
 
-## Akun
+## Menjalankan online
+
+Aplikasi berjalan di Render (Docker, paket gratis), database di TiDB Cloud Starter (kompatibel MySQL, gratis).
+
+1. Buat instance Starter di TiDB Cloud, region Singapore, lalu catat host, user, dan password dari tombol Connect.
+2. Isi database: `./siapkan_db.sh -h HOST -P 4000 -u USER --ssl-ca=/etc/ssl/cert.pem --ssl-verify-server-cert`. Skrip ini membuat password admin dan kasir acak dan menampilkannya satu kali.
+3. Di Render pilih New, Blueprint, lalu repo ini. Isi `DB_URL` dengan `jdbc:mysql://HOST:4000/db_kantinku?sslMode=VERIFY_IDENTITY`, serta `DB_USER` dan `DB_PASSWORD`.
+
+Layanan gratis Render tidur setelah 15 menit tanpa pengunjung, dan pembukaan berikutnya butuh sekitar satu menit.
+
+## Akun lokal
 
 | Role | Username | Password |
 | --- | --- | --- |

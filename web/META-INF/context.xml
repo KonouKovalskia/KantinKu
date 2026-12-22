@@ -1,2 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Context path="/KantinKu"/>
+<Context path="/KantinKu">
+    <CookieProcessor sameSiteCookies="lax"/>
+    <Valve className="org.apache.catalina.valves.RemoteIpValve" protocolHeader="x-forwarded-proto"/>
+</Context>

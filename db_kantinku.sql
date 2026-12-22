@@ -67,7 +67,7 @@ INSERT INTO transaksi_item (transaksi_id, menu_id, nama_menu, harga, jumlah) VAL
 (1, 'M001', 'Nasi Goreng', 15000, 1),
 (1, 'M007', 'Es Jeruk', 6000, 1),
 (2, 'M003', 'Mie Ayam', 13000, 2),
-(2, 'M006', 'Es Teh', 2),
+(2, 'M006', 'Es Teh', 8000, 2),
 (3, 'M004', 'Ayam Geprek', 16000, 1),
 (3, 'M001', 'Nasi Goreng', 15000, 1),
-(3, 'M008', 'Kopi Susu', 2);
+(3, 'M008', 'Kopi Susu', 8000, 2);

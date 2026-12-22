@@ -17,13 +17,18 @@ public class JDBC {
     public JDBC() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection("jdbc:mysql://localhost:3306/db_kantinku", "root", "");
+            con = DriverManager.getConnection(env("DB_URL", "jdbc:mysql://localhost:3306/db_kantinku"), env("DB_USER", "root"), env("DB_PASSWORD", ""));
             connected = true;
             message = "DB connected";
         } catch (ClassNotFoundException | SQLException e) {
             connected = false;
             message = e.getMessage();
         }
+    }
+
+    private static String env(String nama, String bawaan) {
+        String nilai = System.getenv(nama);
+        return nilai == null || nilai.isEmpty() ? bawaan : nilai;
     }
 
     public boolean isConnected() {
@@ -76,15 +81,9 @@ public class JDBC {
         }
     }
 
-    public ResultSet getData(String query, Object... params) {
-        ResultSet rs = null;
-        try {
-            prepare(query, false, params);
-            rs = stmt.executeQuery();
-        } catch (SQLException e) {
-            message = e.getMessage();
-        }
-        return rs;
+    public ResultSet getData(String query, Object... params) throws SQLException {
+        prepare(query, false, params);
+        return stmt.executeQuery();
     }
 
     public boolean mulaiTransaksi() {
